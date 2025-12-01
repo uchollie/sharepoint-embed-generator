@@ -1,0 +1,108 @@
+<style>
+    /* Simple styling for the generator form */
+    .generator-container {
+        max-width: 600px;
+        margin: 20px auto;
+        padding: 20px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        font-family: Arial, sans-serif;
+    }
+    .generator-container label {
+        display: block;
+        margin-top: 10px;
+        font-weight: bold;
+    }
+    .generator-container input[type="text"],
+    .generator-container textarea {
+        width: 100%;
+        padding: 8px;
+        margin-top: 5px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        box-sizing: border-box; /* Important for padding/width calculation */
+    }
+    .generator-container button {
+        background-color: #0078d4;
+        color: white;
+        padding: 10px 15px;
+        margin-top: 20px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 1em;
+    }
+    .generator-container button:hover {
+        background-color: #005a9e;
+    }
+    #outputCode {
+        background-color: #f4f4f4;
+        border: 1px solid #ddd;
+        padding: 15px;
+        margin-top: 20px;
+        white-space: pre-wrap;
+        word-break: break-all;
+        min-height: 50px;
+        font-family: monospace;
+    }
+</style>
+
+<div class="generator-container">
+    <h3>Video Embed Code Generator</h3>
+
+    <label for="videoTitle">Video Title:</label>
+    <input type="text" id="videoTitle" placeholder="e.g., Strategic management and strategic HRM">
+
+    <label for="source">Source:</label>
+    <input type="text" id="source" value="UC">
+
+    <label for="year">Year:</label>
+    <input type="text" id="year" value="2026">
+
+    <label for="ltiCode">Echo LTI iframe Code (Paste full code here):</label>
+    <textarea id="ltiCode" rows="5" placeholder="Paste the full <iframe> code from Echo360/LMS"></textarea>
+
+    <button onclick="generateCode()">Generate HTML Code</button>
+
+    <label for="outputCode">Generated Code (Copy this):</label>
+    <div id="outputCode"></div>
+</div>
+
+<script>
+    function generateCode() {
+        const title = document.getElementById('videoTitle').value.trim();
+        const source = document.getElementById('source').value.trim();
+        const year = document.getElementById('year').value.trim();
+        const ltiCode = document.getElementById('ltiCode').value.trim();
+        const outputDiv = document.getElementById('outputCode');
+
+        // 1. Validate Input
+        if (!title || !ltiCode) {
+            outputDiv.textContent = 'Please provide a Video Title and the Echo LTI iframe Code.';
+            return;
+        }
+
+        // 2. Extract the [src] attribute using a Regular Expression
+        // This regex looks for src="[anything until the next double quote]"
+        const srcRegex = /src=["'](.*?)["']/i;
+        const match = ltiCode.match(srcRegex);
+        
+        if (!match || match.length < 2) {
+            outputDiv.textContent = 'Error: Could not extract a valid [src] attribute from the provided LTI code.';
+            return;
+        }
+
+        const srcValue = match[1]; // The captured group (the actual URL)
+
+        // 3. Construct the Final HTML
+        const generatedHtml = 
+`<div style="display: flex; justify-content: center; align-items: center; max-width: 704px; min-width: 320px; margin: auto;">
+    <div style="position: relative; width: 100%; padding-bottom: 65.625%; height: 0;"><iframe class="lti-embed" style="border: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%;" title="Echo video: ${title}" role="region" src="${srcValue}" name="Echo Video Player iframe" loading="lazy" allowfullscreen="allowfullscreen" webkitallowfullscreen="webkitallowfullscreen" mozallowfullscreen="mozallowfullscreen" allow="geolocation *; microphone *; camera *; midi *; encrypted-media *; autoplay *; clipboard-write *; display-capture *" aria-label="Echo video player"></iframe></div>
+</div>
+<p style="text-align: center;">Source: <a href="${srcValue}" target="_blank" rel="noopener">${title}</a> (${source}, ${year})</p>`;
+
+        // 4. Display the Generated Code
+        outputDiv.textContent = generatedHtml;
+        alert('HTML Code generated and ready to copy!');
+    }
+</script>
